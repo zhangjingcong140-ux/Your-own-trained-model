@@ -1,3 +1,11 @@
+点击此链接体验创空间网页版模型训练：https://www.modelscope.cn/studios/ZHANGChamber/Your-own-trained-model
+
+
+
+
+
+
+
 MiniGPT 本地部署与使用说明
 这是一个基于 PyTorch 实现的字符级微型语言模型（MiniGPT）。没有调用任何预训练大模型，也没有复杂的框架封装，整个模型结构、训练循环和对话生成逻辑都在 train.py 和 chat.py 这两个文件里。你可以往 data.txt 里放自己的文本语料，从零训练一个几百万参数的本地小模型，并在终端里和它对话。
 一、文件说明
