@@ -1,6 +1,5 @@
 点击此链接体验创空间网页版模型训练：https://www.modelscope.cn/studios/ZHANGChamber/Your-own-trained-model
-
-
+Click this link to experience the web-based training model：https://www.modelscope.cn/studios/ZHANGChamber/Your-own-trained-model
 
 
 
@@ -68,3 +67,67 @@ lr = 1e-3          学习率（AdamW）
 device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
 4. 回复出现乱码或胡言乱语
 字符级模型需要足够的训练步数和格式统一的语料。纯 CPU 训练较慢时，可以把 n_layer 或 n_embd 改小一点加快测试。
+
+
+MiniGPT — Local Setup & User Guide
+MiniGPT is a character-level miniature language model built with PyTorch. It uses no pretrained models and no bloated frameworks—the entire model architecture, training loop, and chat generation logic live inside just two files: train.py and chat.py. Drop your own text into data.txt, train a multi-million-parameter model from scratch on your machine, and chat with it right in the terminal.
+1. File Overview
+train.py   Training script. Reads data.txt and outputs model.pth in the current directory once training finishes.
+chat.py    Chat script. Loads model.pth for interactive conversations, with built-in anti-repetition and reverse-question filtering.
+data.txt   Training corpus (plain UTF-8 text; total character count must exceed block_size, which defaults to 256).
+2. Setup & Installation
+1) Clone the repository
+Open your terminal and run:
+git clone https://github.com/zhangjingcong140-ux/Your-own-trained-model.git
+cd Your-own-trained-model
+2) Create and activate a Python virtual environment (Python 3.9–3.12 recommended)
+macOS / Linux:
+python3 -m venv .venv
+source .venv/bin/activate
+Windows (PowerShell):
+python -m venv .venv
+.venv\Scripts\activate
+3) Install PyTorch
+macOS (Apple Silicon M1/M2/M3/M4—the script automatically uses MPS acceleration):
+pip install torch
+Windows / Linux (with an NVIDIA GPU, using CUDA 12.1 as an example):
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+Windows / Linux (CPU only):
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+3. Quick Start
+1) Prepare your data
+Open data.txt and add the text you want the model to learn from (UTF-8 encoded, more than 256 characters).
+For Q&A-style chat, use this format (keep the exact Chinese prefixes if you haven't modified chat.py):
+问：你好
+答：你好，有什么想聊的？
+问：你今天过得怎么样
+答：还不错，一直在学习你给我的语料。
+2) Train the model
+Run in your terminal:
+python train.py
+The terminal will print the active device, total parameter count, and loss every 100 steps. When training finishes, model.pth will be saved in the current directory.
+3) Start chatting
+Run in your terminal:
+python chat.py
+Available chat commands:
+/稳   Switch to Steady Mode (more faithful to your training data)
+/活   Switch to Creative Mode (more varied replies, less repetition)
+q     Quit the program
+4. Default Hyperparameters (Editable at the top of train.py)
+block_size = 256   Context window: max number of preceding characters the model sees at once
+n_embd = 256       Embedding dimension per character
+n_layer = 6        Number of attention layers
+num_heads = 8      Number of attention heads
+batch_size = 8     Number of training samples per batch
+max_steps = 6000   Total training steps
+lr = 1e-3          Learning rate (AdamW)
+5. Troubleshooting & FAQ
+1) Error: data.txt only has XX characters; it must be longer than block_size (256)
+Training slices data into chunks of 256 characters. Add more text to data.txt and run the script again.
+2) chat.py says model.pth cannot be found
+Make sure to run python train.py first to generate model.pth before starting a chat.
+3) train.py uses CPU even though you have an NVIDIA GPU on Windows / Linux
+By default, train.py only checks for MPS and CPU. To enable CUDA during training, replace the device line in train.py with:
+device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
+4) Replies look garbled or nonsensical
+Character-level models need enough training steps and consistently formatted data to make sense. If CPU training feels too slow for testing, lower n_layer or n_embd to speed things up.
